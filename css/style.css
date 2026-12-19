@@ -161,7 +161,11 @@ body {
 }
 
 .qty-value {
-    min-width: 24px;
+    width: 60px;
+    height: 34px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font: inherit;
     text-align: center;
     font-weight: bold;
 }
