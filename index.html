@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Important for Mobile responsiveness-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crackers Price List</title>
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <h1 id="shop-name">Loading...</h1>
+        <p id="shop-tagline"></p>
+        <div id="discount-badge" class="discount-badge" style="display: none;"></div>
+    </header>
+
+    <main class="container">
+        <!-- Search & Filter Section -->
+        <section class="controls">
+            <input type="text" id="search-input" placeholder="Search crackers (e.g., Flower Pots, Chakkar)..." autocomplete="off">
+            <select id="category-filter">
+                <option value="ALL">All Categories</option>
+            </select>
+        </section>
+
+        <!-- Product List -->
+        <section id="product-list" class="product-list">
+            <p class="loading-text">Loading crackers list...</p>
+        </section>
+    </main>
+
+    <!-- Sticky Bottom Total Bar -->
+    <footer id="cart-bar" class="cart-bar">
+        <div class="cart-summary">
+            <span id="total-items">0 Items</span>
+            <strong id="total-price">₹0</strong>
+        </div>
+        <button id="whatsapp-btn" class="whatsapp-btn" disabled>Order on WhatsApp</button>
+    </footer>
+
+        <!-- JS Files -->
+    <script src="js/config.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

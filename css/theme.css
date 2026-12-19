@@ -1,0 +1,14 @@
+/* ==========================================
+   TEMPLATE THEME SETTINGS
+   ========================================== */
+:root {
+    --primary-color: #d32f2f;       /* Main Header & Buttons (Diwali Red) */
+    --primary-dark: #9a0007;        /* Button Hover Color */
+    --accent-color: #fbc02d;        /* Discount Badge & Highlights (Gold) */
+    --bg-color: #f8f9fa;            /* Page Background */
+    --card-bg: #ffffff;             /* Product Card Background */
+    --text-main: #212529;           /* Main Text */
+    --text-muted: #6c757d;          /* Secondary Text */
+    --border-color: #dee2e6;        /* Borders */
+    --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
