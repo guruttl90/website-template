@@ -30,8 +30,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("search-input").addEventListener("input", filterProducts);
     document.getElementById("category-filter").addEventListener("change", filterProducts);
     const customerDialog = document.getElementById("customer-dialog");
-    document.getElementById("whatsapp-btn").addEventListener("click", () => customerDialog.showModal());
+    const orderResult = document.getElementById("order-result");
+    const orderStatus = document.getElementById("order-status");
+    let downloadUrl;
+    document.getElementById("whatsapp-btn").addEventListener("click", () => {
+        document.getElementById("customer-form").hidden = false;
+        orderResult.hidden = true;
+        orderStatus.textContent = "";
+        customerDialog.showModal();
+    });
     document.getElementById("cancel-order").addEventListener("click", () => customerDialog.close());
+    document.getElementById("close-order").addEventListener("click", () => customerDialog.close());
     const customerForm = document.getElementById("customer-form");
     const nameInput = document.getElementById("customer-name");
     const addressInput = document.getElementById("customer-address");
@@ -41,7 +50,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         input.addEventListener("input", () => input.setCustomValidity(""));
     });
 
-    customerForm.addEventListener("submit", event => {
+    customerForm.addEventListener("submit", async event => {
         event.preventDefault();
         const customer = {
             name: nameInput.value.trim(),
@@ -55,8 +64,30 @@ document.addEventListener("DOMContentLoaded", async () => {
             ? "" : "Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9.");
         if (!customerForm.reportValidity()) return;
 
-        sendWhatsAppOrder(customer);
-        customerDialog.close();
+        const submitButton = customerForm.querySelector('button[type="submit"]');
+        if (submitButton.disabled) return;
+        submitButton.disabled = true;
+        orderStatus.textContent = "Preparing your Purchase Order PDF...";
+        try {
+            const order = createOrderSnapshot(customer, allProducts, cart);
+            const pdf = await createPurchaseOrderPdf(order);
+            const nextDownloadUrl = URL.createObjectURL(pdf);
+            if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+            downloadUrl = nextDownloadUrl;
+            const download = document.getElementById("order-download");
+            download.href = downloadUrl;
+            download.download = `Purchase-Order-${order.reference}.pdf`;
+            document.getElementById("order-whatsapp").href = createWhatsAppOrderUrl(order);
+            customerForm.hidden = true;
+            orderResult.hidden = false;
+            orderStatus.textContent = "PDF prepared. Your browser may download it or show a preview. Save it before attaching it in WhatsApp.";
+            download.click();
+        } catch (error) {
+            console.error("Purchase Order PDF generation failed:", error);
+            orderStatus.textContent = "Could not prepare the PDF. Please check your connection and try again. Your cart has not been changed.";
+        } finally {
+            submitButton.disabled = false;
+        }
     });
 });
 
@@ -101,32 +132,71 @@ function renderProducts(products) {
         const card = document.createElement("div");
         card.className = `product-card ${!p.available ? 'out-of-stock' : ''}`;
 
-        const youtubeHtml = p.youtubeUrl 
-            ? `<a href="${p.youtubeUrl}" target="_blank" rel="noopener" class="demo-link">▶ Watch Demo</a>` 
-            : '';
-
-        const actionHtml = p.available 
-            ? `<div class="qty-controls">
-                   <button class="qty-btn" onclick="updateQty('${p.id}', -1)">-</button>
-                   <input class="qty-value" id="qty-${p.id}" type="text" inputmode="numeric" pattern="[0-9]+" value="${qty}"
-                          aria-label="Quantity for product ${p.id}" title="Enter a whole number from 0 to 1000"
-                          oninput="setQty('${p.id}', this)" onblur="updateQty('${p.id}', 0)">
-                   <button class="qty-btn" onclick="updateQty('${p.id}', 1)">+</button>
-               </div>`
-            : `<span class="stock-label">Out of Stock</span>`;
-
         card.innerHTML = `
             <div class="product-info">
-                <h3>${p.name}</h3>
-                <div class="product-category">${p.category}</div>
+                <h3></h3>
+                <div class="product-category"></div>
                 <div class="price-row">
-                    <span class="mrp">${SITE_CONFIG.currency}${p.mrp}</span>
-                    <span class="offer-price">${SITE_CONFIG.currency}${p.price}</span>
+                    <span class="mrp"></span>
+                    <span class="offer-price"></span>
                 </div>
-                ${youtubeHtml}
             </div>
-            ${actionHtml}
         `;
+        card.querySelector("h3").textContent = p.name;
+        card.querySelector(".product-category").textContent = p.category;
+        card.querySelector(".mrp").textContent = `${SITE_CONFIG.currency}${p.mrp}`;
+        card.querySelector(".offer-price").textContent = `${SITE_CONFIG.currency}${p.price}`;
+
+        if (p.youtubeUrl) {
+            let demoUrl;
+            try {
+                demoUrl = new URL(p.youtubeUrl);
+            } catch (error) {
+                if (!(error instanceof TypeError)) throw error;
+                console.error("Invalid demo URL for product:", p.id);
+            }
+            if (demoUrl) {
+                const allowedHosts = ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"];
+                if (demoUrl.protocol === "https:" && allowedHosts.includes(demoUrl.hostname)
+                    && !demoUrl.username && !demoUrl.password && !demoUrl.port) {
+                    const link = document.createElement("a");
+                    link.href = demoUrl.href;
+                    link.target = "_blank";
+                    link.rel = "noopener";
+                    link.className = "demo-link";
+                    link.textContent = "Watch Demo";
+                    card.querySelector(".product-info").appendChild(link);
+                } else {
+                    console.error("Unsafe demo URL for product:", p.id);
+                }
+            }
+        }
+
+        if (p.available) {
+            const controls = document.createElement("div");
+            controls.className = "qty-controls";
+            controls.innerHTML = `
+                <button class="qty-btn" type="button">-</button>
+                <input class="qty-value" type="text" inputmode="numeric" pattern="[0-9]+"
+                       title="Enter a whole number from 0 to 1000">
+                <button class="qty-btn" type="button">+</button>
+            `;
+            const input = controls.querySelector("input");
+            input.id = `qty-${p.id}`;
+            input.value = qty;
+            input.setAttribute("aria-label", `Quantity for product ${p.id}`);
+            input.addEventListener("input", () => setQty(p.id, input));
+            input.addEventListener("blur", () => updateQty(p.id, 0));
+            const buttons = controls.querySelectorAll("button");
+            buttons[0].addEventListener("click", () => updateQty(p.id, -1));
+            buttons[1].addEventListener("click", () => updateQty(p.id, 1));
+            card.appendChild(controls);
+        } else {
+            const label = document.createElement("span");
+            label.className = "stock-label";
+            label.textContent = "Out of Stock";
+            card.appendChild(label);
+        }
         container.appendChild(card);
     });
 }
@@ -179,36 +249,3 @@ function updateCartBar() {
     document.getElementById("whatsapp-btn").disabled = totalItems === 0;
 }
 
-// 6. WhatsApp Order Export
-function sendWhatsAppOrder(customer) {
-    let message = `*New Order - ${SITE_CONFIG.shopName}*\n`;
-    message += `*Name:* ${customer.name}\n`;
-    message += `*Address:* ${customer.address}\n`;
-    message += `*Mobile:* ${customer.mobile}\n`;
-    message += `--------------------------------\n`;
-
-    let totalItems = 0;
-    let totalPrice = 0;
-    let index = 1;
-
-    for (const [id, qty] of Object.entries(cart)) {
-        const product = allProducts.find(p => p.id === id);
-        if (product && qty > 0) {
-            const subTotal = product.price * qty;
-            message += `${index}. ${product.name} x ${qty} = ${SITE_CONFIG.currency}${subTotal}\n`;
-            totalItems += qty;
-            totalPrice += subTotal;
-            index++;
-        }
-    }
-
-    message += `--------------------------------\n`;
-    message += `*Total Items:* ${totalItems}\n`;
-    message += `*Total Amount:* ${SITE_CONFIG.currency}${totalPrice}\n`;
-
-    // Creating URL encode WhatsApp link
-    const encodedMessage = encodeURIComponent(message);
-    const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodedMessage}`;
-
-    window.open(whatsappUrl, "_blank");
-}

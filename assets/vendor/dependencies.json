@@ -1,0 +1,16 @@
+{
+    "jspdf": {
+        "version": "4.2.1",
+        "source": "https://unpkg.com/jspdf@4.2.1/dist/jspdf.umd.min.js",
+        "license": "MIT"
+    },
+    "jspdf-autotable": {
+        "version": "5.0.9",
+        "source": "https://unpkg.com/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js",
+        "license": "MIT"
+    },
+    "NotoSans-Regular": {
+        "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSans/NotoSans-Regular.ttf",
+        "license": "OFL-1.1"
+    }
+}

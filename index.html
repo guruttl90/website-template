@@ -54,14 +54,25 @@
                    pattern="[6-9][0-9]{9}" title="Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9"
                    autocomplete="tel" required>
 
-            <button type="submit">Continue to WhatsApp</button>
+            <p class="order-help">Your details will appear in a downloadable PDF. Attach it manually in WhatsApp; the order is subject to shop confirmation.</p>
+            <button type="submit">Download Purchase Order</button>
             <button id="cancel-order" type="button">Cancel</button>
         </form>
+        <p id="order-status" class="order-help" role="status" aria-live="polite"></p>
+        <div id="order-result" hidden>
+            <p>Save your PDF, then open WhatsApp and attach the file manually before sending.</p>
+            <a id="order-download" class="order-action">Download PDF again</a>
+            <a id="order-whatsapp" class="order-action order-primary" target="_blank" rel="noopener">Open WhatsApp</a>
+            <button id="close-order" type="button">Close</button>
+        </div>
     </dialog>
 
         <!-- JS Files -->
     <script src="js/config.js"></script>
     <script src="js/data.js"></script>
+    <script src="assets/vendor/jspdf.umd.min.js"></script>
+    <script src="assets/vendor/jspdf.plugin.autotable.min.js"></script>
+    <script src="js/order.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>
