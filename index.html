@@ -40,6 +40,25 @@
         <button id="whatsapp-btn" class="whatsapp-btn" disabled>Order on WhatsApp</button>
     </footer>
 
+    <dialog id="customer-dialog" aria-labelledby="customer-dialog-title">
+        <h2 id="customer-dialog-title">Customer Details</h2>
+        <form id="customer-form">
+            <label for="customer-name">Name</label>
+            <input id="customer-name" name="customerName" type="text" autocomplete="name" required>
+
+            <label for="customer-address">Address</label>
+            <textarea id="customer-address" name="customerAddress" autocomplete="street-address" required></textarea>
+
+            <label for="customer-mobile">Mobile Number</label>
+            <input id="customer-mobile" name="customerMobile" type="tel" inputmode="numeric"
+                   pattern="[6-9][0-9]{9}" title="Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9"
+                   autocomplete="tel" required>
+
+            <button type="submit">Continue to WhatsApp</button>
+            <button id="cancel-order" type="button">Cancel</button>
+        </form>
+    </dialog>
+
         <!-- JS Files -->
     <script src="js/config.js"></script>
     <script src="js/data.js"></script>

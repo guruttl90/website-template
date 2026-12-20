@@ -29,7 +29,35 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Search & Filter Events
     document.getElementById("search-input").addEventListener("input", filterProducts);
     document.getElementById("category-filter").addEventListener("change", filterProducts);
-    document.getElementById("whatsapp-btn").addEventListener("click", sendWhatsAppOrder);
+    const customerDialog = document.getElementById("customer-dialog");
+    document.getElementById("whatsapp-btn").addEventListener("click", () => customerDialog.showModal());
+    document.getElementById("cancel-order").addEventListener("click", () => customerDialog.close());
+    const customerForm = document.getElementById("customer-form");
+    const nameInput = document.getElementById("customer-name");
+    const addressInput = document.getElementById("customer-address");
+    const mobileInput = document.getElementById("customer-mobile");
+
+    [nameInput, addressInput, mobileInput].forEach(input => {
+        input.addEventListener("input", () => input.setCustomValidity(""));
+    });
+
+    customerForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const customer = {
+            name: nameInput.value.trim(),
+            address: addressInput.value.trim(),
+            mobile: mobileInput.value.trim()
+        };
+
+        nameInput.setCustomValidity(customer.name ? "" : "Enter your name.");
+        addressInput.setCustomValidity(customer.address ? "" : "Enter your address.");
+        mobileInput.setCustomValidity(/^[6-9][0-9]{9}$/.test(customer.mobile)
+            ? "" : "Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9.");
+        if (!customerForm.reportValidity()) return;
+
+        sendWhatsAppOrder(customer);
+        customerDialog.close();
+    });
 });
 
 // 2. Filling Category Dropdown
@@ -152,8 +180,11 @@ function updateCartBar() {
 }
 
 // 6. WhatsApp Order Export
-function sendWhatsAppOrder() {
+function sendWhatsAppOrder(customer) {
     let message = `*New Order - ${SITE_CONFIG.shopName}*\n`;
+    message += `*Name:* ${customer.name}\n`;
+    message += `*Address:* ${customer.address}\n`;
+    message += `*Mobile:* ${customer.mobile}\n`;
     message += `--------------------------------\n`;
 
     let totalItems = 0;
