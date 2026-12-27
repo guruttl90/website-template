@@ -147,6 +147,24 @@ function renderProducts(products) {
         card.querySelector(".mrp").textContent = `${SITE_CONFIG.currency}${p.mrp}`;
         card.querySelector(".offer-price").textContent = `${SITE_CONFIG.currency}${p.price}`;
 
+        if (p.imageUrl) {
+            const image = document.createElement("img");
+            image.src = p.imageUrl;
+            image.alt = p.name;
+            image.className = "product-image";
+            image.width = 80;
+            image.height = 80;
+            image.loading = "lazy";
+            image.decoding = "async";
+            image.addEventListener("error", () => {
+                console.error("Could not load product image:", p.id);
+                image.remove();
+                card.classList.remove("has-image");
+            });
+            card.classList.add("has-image");
+            card.prepend(image);
+        }
+
         if (p.youtubeUrl) {
             let demoUrl;
             try {

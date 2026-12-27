@@ -77,7 +77,8 @@ async function loadStoreData() {
                 mrp: mrp,
                 price: discountedPrice,
                 available: p.available.toLowerCase() === 'yes',
-                youtubeUrl: p.youtube_url || ''
+                youtubeUrl: p.youtube_url || '',
+                imageUrl: p.image_url || ''
             };
         });
 
